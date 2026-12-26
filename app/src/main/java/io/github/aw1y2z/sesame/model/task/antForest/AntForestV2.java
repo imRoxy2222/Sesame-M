@@ -215,6 +215,7 @@ public class AntForestV2 extends ModelTask {
     private BooleanModelField energyPvp;
     private BooleanModelField pvpRecycleQuiz;
     private BooleanModelField pvpGoldGuess;
+    private IntegerModelField pvpChangeDefenderTime;
 
     @Override
     public ModelFields getFields() {
@@ -230,6 +231,8 @@ public class AntForestV2 extends ModelTask {
         modelFields.addField(pvpRecycleQuiz = new BooleanModelField("pvpRecycleQuiz", "回收竞猜|无AI勿开", false)
                 .setDependsOn("energyPvp"));
         modelFields.addField(pvpGoldGuess = new BooleanModelField("pvpGoldGuess", "猜涨跌|纯运气", false)
+                .setDependsOn("energyPvp"));
+        modelFields.addField(pvpChangeDefenderTime = new IntegerModelField("pvpChangeDefenderTime", "换对手|最晚不敌时间(24H制)", 20, 10, 23)
                 .setDependsOn("energyPvp"));
         modelFields.addField(collectWateringBubble = new BooleanModelField("collectWateringBubble", "收取金球", false));
         modelFields.addField(wateredFriendList = new SelectAndCountModelField("wateredFriendList", "统计 | 应被好友浇水", new LinkedHashMap<>(), AlipayUser::getList, "请填写被浇水次数(用于核对金球)", 1, 3));
@@ -645,6 +648,10 @@ public class AntForestV2 extends ModelTask {
                         AntForestPvp.queryPvpHomeInfo(Boolean.TRUE.equals(pvpRecycleQuiz.getValue()));
                         if (Boolean.TRUE.equals(pvpGoldGuess.getValue())) {
                             AntForestPvp.answerGoldGuess();
+                        }
+                        Integer latestChangeHour = pvpChangeDefenderTime.getValue();
+                        if (latestChangeHour != null) {
+                            AntForestPvp.changeDefenderIfNeeded(latestChangeHour);
                         }
                         AntForestPvp.receivePvpRewards();
                     }
